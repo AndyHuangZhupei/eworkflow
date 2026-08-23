@@ -1,0 +1,5 @@
+.env
+appsettings.Development.json
+
+bin/
+obj/

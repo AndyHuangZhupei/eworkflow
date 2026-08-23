@@ -89,6 +89,12 @@ For important new concepts, briefly explain:
 
 Do not give long tutorials unless I ask.
 
+## Comments
+
+Write these explanations as comments in the code itself, next to the line or block they explain — not only in chat. I want to be able to reread the file later and still understand it without asking you again.
+
+This overrides the usual "avoid comments, let names speak for themselves" default. Keep each comment short (1-3 lines); if a fuller walkthrough is needed, give it in chat instead of bloating the file.
+
 # Important
 
 The goal is not the most advanced architecture. The goal is:
