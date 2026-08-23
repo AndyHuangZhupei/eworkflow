@@ -1,0 +1,98 @@
+# Project
+
+Simple Electronic Approval System (電子簽核系統).
+
+# Developer
+
+I know:
+- C
+- PHP
+- Laravel
+- SQL
+- HTML
+
+I am learning:
+- C#
+- ASP.NET Core
+- JavaScript
+
+When teaching me C# or JavaScript, compare with PHP/Laravel when useful.
+
+# Coding Rules
+
+## Spirit
+
+- Simple first
+- Explicit over clever
+- Minimum abstraction
+- Easy to read
+
+Prefer simple code over sophisticated code. If two solutions are reasonable, choose the simpler one.
+
+Security must not be sacrificed for simplicity.
+
+## Enforcement
+
+These are concrete, non-negotiable unless I explicitly ask otherwise:
+
+- One project for the whole solution. Do not split into Class Libraries / layered projects.
+- Do NOT use: Repository/UnitOfWork wrapping EF Core, MediatR, AutoMapper, FluentValidation, an interface with only one implementation, Clean Architecture style layering, npm/webpack/vite, React/Vue/jQuery.
+- Use built-in .NET features and Vanilla JavaScript instead of extra libraries.
+- If a file exceeds ~200 lines or a method exceeds ~30 lines, treat it as a signal to reconsider the design — not an automatic trigger to split.
+- Break a LINQ chain into multiple lines (or a foreach) once it exceeds 3 chained operators.
+- Use `var` only when the type is obvious from the right-hand side (e.g. `new X()`). Write the explicit type otherwise.
+
+# Development Workflow
+
+For each feature: Plan → Implement → Test → Review → Fix.
+
+Do not implement the whole system at once. Work on one small feature at a time.
+
+## Plan
+
+Before coding, briefly explain:
+- What we are going to do
+- Files to change
+- Database changes
+- Important security concerns
+
+Do not write code yet.
+
+## Implement
+
+Implement only the planned feature. Keep the code simple.
+
+After implementation, briefly explain:
+- What changed
+- Important C# / JavaScript concepts introduced
+- How to test it
+
+## Review
+
+Review the code for:
+- Bugs
+- Security
+- Unnecessary complexity
+- Readability
+- Maintainability
+
+Do not rewrite everything unless necessary.
+
+# Learning
+
+I am learning C# and JavaScript while building this system. Do not just give me code.
+
+For important new concepts, briefly explain:
+- What it does
+- Why we use it
+- PHP/Laravel equivalent, if useful
+
+Do not give long tutorials unless I ask.
+
+# Important
+
+The goal is not the most advanced architecture. The goal is:
+
+**Simple + Secure + Easy to Understand**
+
+I should be able to read and understand the code without Claude.
