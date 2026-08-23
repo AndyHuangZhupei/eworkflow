@@ -26,7 +26,27 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="ApprovalRequests" asp-action="Index">我的簽核申請</a>
+                            </li>
+                        }
                     </ul>
+                    @* User.Identity?.IsAuthenticated:View 裡也拿得到跟 controller 一樣的
+                       User(ClaimsPrincipal),可以直接判斷目前有沒有登入。 *@
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center">
+                            @Html.AntiForgeryToken()
+                            <span class="text-dark me-2">@User.Identity.Name</span>
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">登出</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">登入</a>
+                    }
                 </div>
             </div>
         </nav>

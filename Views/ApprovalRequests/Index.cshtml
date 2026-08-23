@@ -1,0 +1,38 @@
+@model List<ApprovalRequest>
+
+@{
+    ViewData["Title"] = "我的簽核申請";
+}
+
+<h1>我的簽核申請</h1>
+
+<a asp-action="Create" class="btn btn-primary mb-3">送出新申請</a>
+
+@if (Model.Count == 0)
+{
+    <p>還沒有送出過任何申請。</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>標題</th>
+                <th>狀態</th>
+                <th>送出時間</th>
+            </tr>
+        </thead>
+        <tbody>
+            @* @foreach 在 Razor 裡跟 C# 的 foreach 一樣,逐一走過 Model 裡每一筆資料,
+               每輪迴圈把目前這筆存進 request,拿它渲染成一列 <tr>。 *@
+            @foreach (var request in Model)
+            {
+                <tr>
+                    <td>@request.Title</td>
+                    <td>@request.Status</td>
+                    <td>@request.CreatedAt.ToLocalTime()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

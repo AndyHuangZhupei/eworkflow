@@ -94,8 +94,14 @@ public class AccountController : Controller
     {
         // "new(...)" 沒寫型別名稱,叫 target-typed new:因為左邊已經宣告是 List<Claim>,
         // C# 知道 { } 裡面要塞的是 Claim,所以 new(...) 可以省略寫 "new Claim(...)"。
-        // 後面的 "{ new(...) }" 是集合初始設定式:建立 List 的同時直接塞進第一筆資料。
-        var claims = new List<Claim> { new(ClaimTypes.Name, user.Username) };
+        // 後面的 "{ new(...), new(...) }" 是集合初始設定式:建立 List 的同時直接塞進資料。
+        // NameIdentifier 存使用者的 Id(不是名字):之後送簽核申請時,才知道
+        // RequesterId 該填多少,不用每次都再查一次資料庫。
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.Name, user.Username),
+            new(ClaimTypes.NameIdentifier, user.Id.ToString())
+        };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);

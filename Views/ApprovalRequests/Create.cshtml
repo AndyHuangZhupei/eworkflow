@@ -1,0 +1,27 @@
+@model CreateApprovalRequestViewModel
+
+@{
+    ViewData["Title"] = "送出簽核申請";
+}
+
+<div class="col-md-6 offset-md-3">
+    <h1>送出簽核申請</h1>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Content" class="form-label"></label>
+            <textarea asp-for="Content" class="form-control" rows="6"></textarea>
+            <span asp-validation-for="Content" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">送出</button>
+    </form>
+</div>
