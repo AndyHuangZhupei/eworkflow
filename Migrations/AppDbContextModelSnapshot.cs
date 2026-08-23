@@ -38,7 +38,16 @@ namespace EWorkflow.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("RejectReason")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("RequesterId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewerId")
                         .HasColumnType("int");
 
                     b.Property<int>("Status")
@@ -52,6 +61,8 @@ namespace EWorkflow.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("RequesterId");
+
+                    b.HasIndex("ReviewerId");
 
                     b.ToTable("ApprovalRequests");
                 });
@@ -71,6 +82,9 @@ namespace EWorkflow.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -86,11 +100,19 @@ namespace EWorkflow.Migrations
 
             modelBuilder.Entity("EWorkflow.Models.ApprovalRequest", b =>
                 {
-                    b.HasOne("EWorkflow.Models.User", null)
+                    b.HasOne("EWorkflow.Models.User", "Requester")
                         .WithMany()
                         .HasForeignKey("RequesterId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("EWorkflow.Models.User", "Reviewer")
+                        .WithMany()
+                        .HasForeignKey("ReviewerId");
+
+                    b.Navigation("Requester");
+
+                    b.Navigation("Reviewer");
                 });
 #pragma warning restore 612, 618
         }

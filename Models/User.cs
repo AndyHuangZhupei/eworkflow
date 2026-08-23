@@ -15,5 +15,13 @@ public class User
     [Required]
     public string PasswordHash { get; set; } = "";
 
+    public UserRole Role { get; set; } = UserRole.Employee;
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public enum UserRole
+{
+    Employee,
+    Approver
 }

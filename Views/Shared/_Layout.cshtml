@@ -32,6 +32,14 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="ApprovalRequests" asp-action="Index">我的簽核申請</a>
                             </li>
                         }
+                        @* User.IsInRole(...):讀登入時存進 Cookie 的 Role claim 來判斷,
+                           跟 controller 上 [Authorize(Roles = "Approver")] 用的是同一份資料。 *@
+                        @if (User.IsInRole("Approver"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="ApprovalRequests" asp-action="Pending">待審核清單</a>
+                            </li>
+                        }
                     </ul>
                     @* User.Identity?.IsAuthenticated:View 裡也拿得到跟 controller 一樣的
                        User(ClaimsPrincipal),可以直接判斷目前有沒有登入。 *@

@@ -1,0 +1,44 @@
+@model List<ApprovalRequest>
+
+@{
+    ViewData["Title"] = "待審核清單";
+}
+
+<h1>待審核清單</h1>
+
+@* TempData 在 Reject 表單驗證失敗時被存進 "Error",這裡讀出來顯示一次。 *@
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (Model.Count == 0)
+{
+    <p>目前沒有待審核的申請。</p>
+}
+else
+{
+    @foreach (var request in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">@request.Title</h5>
+                <h6 class="card-subtitle mb-2 text-muted">申請人:@request.Requester.Username</h6>
+                <p class="card-text">@request.Content</p>
+
+                <form asp-action="Approve" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@request.Id" />
+                    <button type="submit" class="btn btn-success btn-sm">核准</button>
+                </form>
+
+                <form asp-action="Reject" method="post" class="d-inline-flex align-items-center gap-2 mt-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="RequestId" value="@request.Id" />
+                    <input type="text" name="Reason" class="form-control form-control-sm" placeholder="駁回理由" required />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">駁回</button>
+                </form>
+            </div>
+        </div>
+    }
+}

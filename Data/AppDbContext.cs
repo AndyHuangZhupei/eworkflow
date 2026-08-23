@@ -19,14 +19,21 @@ public class AppDbContext : DbContext
             .HasIndex(u => u.Username)
             .IsUnique();
 
-        // 宣告 ApprovalRequest.RequesterId 真的是指向 Users 的外鍵。
-        // "HasOne<User>().WithMany()" 沒有指定導覽屬性(navigation property,
-        // 例如 ApprovalRequest.Requester 或 User.ApprovalRequests)——我們刻意不加
-        // 這兩個屬性(minimum abstraction:目前用不到),但還是要讓資料庫層級
-        // 知道這是外鍵,才會擋掉「刪除一個還有申請關聯著的 User」這種操作。
+        // 宣告 ApprovalRequest.RequesterId 真的是指向 Users 的外鍵,並且對應到
+        // Requester 這個 navigation property(現在待審核清單要顯示「誰送的」,用得到)。
+        // .OnDelete(DeleteBehavior.Restrict):不用 EF Core 預設的 Cascade——
+        // 不希望「刪除一個 User」這個以後才會有的功能,連帶把他所有申請紀錄都刪掉。
         modelBuilder.Entity<ApprovalRequest>()
-            .HasOne<User>()
+            .HasOne(r => r.Requester)
             .WithMany()
-            .HasForeignKey(r => r.RequesterId);
+            .HasForeignKey(r => r.RequesterId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Reviewer 是 nullable(申請可能還沒被審過),EF Core 對 nullable 外鍵
+        // 預設就不會 cascade,所以這裡不用特別再設 OnDelete。
+        modelBuilder.Entity<ApprovalRequest>()
+            .HasOne(r => r.Reviewer)
+            .WithMany()
+            .HasForeignKey(r => r.ReviewerId);
     }
 }
