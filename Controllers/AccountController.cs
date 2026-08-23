@@ -51,6 +51,9 @@ public class AccountController : Controller
             return View(model);
         }
 
+        // "u => u.Username == model.Username" 是 LINQ 的 lambda 寫法:意思是「對每一筆 u
+        // (一筆 User),檢查 u.Username 是否等於 model.Username」。EF Core 會把這段 C#
+        // 翻譯成 SQL 的 WHERE 條件送去資料庫查,不是先把全部使用者撈回來記憶體再篩選。
         var user = _db.Users.SingleOrDefault(u => u.Username == model.Username);
         if (user == null || !IsPasswordCorrect(user, model.Password))
         {
@@ -89,8 +92,12 @@ public class AccountController : Controller
     // 之後每個請求,Program.cs 裡的 app.UseAuthentication() 都會反過來把這張「通行證」還原成 HttpContext.User。
     private async Task SignInUserAsync(User user)
     {
+        // "new(...)" 沒寫型別名稱,叫 target-typed new:因為左邊已經宣告是 List<Claim>,
+        // C# 知道 { } 裡面要塞的是 Claim,所以 new(...) 可以省略寫 "new Claim(...)"。
+        // 後面的 "{ new(...) }" 是集合初始設定式:建立 List 的同時直接塞進第一筆資料。
         var claims = new List<Claim> { new(ClaimTypes.Name, user.Username) };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+        var principal = new ClaimsPrincipal(identity);
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
     }
 }

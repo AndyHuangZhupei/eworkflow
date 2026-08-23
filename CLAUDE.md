@@ -41,6 +41,7 @@ These are concrete, non-negotiable unless I explicitly ask otherwise:
 - If a file exceeds ~200 lines or a method exceeds ~30 lines, treat it as a signal to reconsider the design — not an automatic trigger to split.
 - Break a LINQ chain into multiple lines (or a foreach) once it exceeds 3 chained operators.
 - Use `var` only when the type is obvious from the right-hand side (e.g. `new X()`). Write the explicit type otherwise.
+- When a single line/lambda does more than one thing (e.g. look something up *and* use it), extract the inner expression into a named variable first (Extract Variable / Introduce Explaining Variable) so each line reads as one step.
 
 # Development Workflow
 
@@ -73,10 +74,18 @@ Review the code for:
 - Bugs
 - Security
 - Unnecessary complexity
-- Readability
+- Readability — could someone brand new to C#/JavaScript follow this without
+  outside help? If a piece of syntax or a library feature needs a mental leap,
+  flag it, don't just leave it because it's "standard practice"
 - Maintainability
 
 Do not rewrite everything unless necessary.
+
+## Independent review
+
+For security-sensitive or otherwise risky features (auth, permissions,
+anything touching money/approval state), run `/code-review` before
+committing — a second, independent pass on top of the inline review.
 
 # Learning
 
