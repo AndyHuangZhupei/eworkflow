@@ -55,10 +55,16 @@ public class ApprovalRequestsController : AuthenticatedController
             return RedirectToAction("Login", "Account");
         }
 
+        // model.StartDate!.Value:上面 ModelState.IsValid 已經確認過
+        // [Required] 通過,代表 StartDate/EndDate 這兩個 DateOnly? 一定有值,
+        // 但編譯器看不出這層關係,所以用 "!" 跟它說「這裡我保證不是 null」,
+        // 再用 .Value 把 DateOnly? 轉成不含 "?" 的 DateOnly。
         var request = new ApprovalRequest
         {
-            Title = model.Title,
             Content = model.Content,
+            LeaveType = model.LeaveType,
+            StartDate = model.StartDate!.Value,
+            EndDate = model.EndDate!.Value,
             RequesterId = requesterId.Value
         };
         _db.ApprovalRequests.Add(request);

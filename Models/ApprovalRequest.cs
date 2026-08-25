@@ -11,15 +11,45 @@ public enum RequestStatus
     Rejected
 }
 
+// [Display(Name = "...")]:只影響「畫面上顯示的文字」,不影響存到資料庫的值
+// (資料庫還是存整數,例如 Annual = 0)。Create.cshtml 的下拉選單會讀這個屬性,
+// 顯示中文選項給使用者選,但程式裡判斷還是用 LeaveType.Annual 這種英文名稱。
+public enum LeaveType
+{
+    [Display(Name = "特休")]
+    Annual,
+    [Display(Name = "事假")]
+    Personal,
+    [Display(Name = "病假")]
+    Sick,
+    [Display(Name = "生理假")]
+    Menstrual,
+    [Display(Name = "婚假")]
+    Marriage,
+    [Display(Name = "喪假")]
+    Funeral,
+    [Display(Name = "產假")]
+    Maternity,
+    [Display(Name = "陪產假")]
+    PaternityAccompany,
+    [Display(Name = "公假")]
+    Official
+}
+
 public class ApprovalRequest
 {
     public int Id { get; set; }
 
-    [Required, MaxLength(200)]
-    public string Title { get; set; } = "";
-
     [Required, MaxLength(4000)]
     public string Content { get; set; } = "";
+
+    public LeaveType LeaveType { get; set; }
+
+    // DateOnly:只存日期、沒有時間部分(對照 PHP 的話,比較接近只存
+    // "Y-m-d" 而不是完整的 datetime)。請假是以「天」為單位,不需要記錄
+    // 幾點幾分,用 DateOnly 比用 DateTime 更精確表達「這個欄位不含時間」。
+    public DateOnly StartDate { get; set; }
+    public DateOnly EndDate { get; set; }
 
     public RequestStatus Status { get; set; } = RequestStatus.Pending;
 

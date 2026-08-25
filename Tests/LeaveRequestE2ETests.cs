@@ -31,9 +31,14 @@ public class LeaveRequestE2ETests : IClassFixture<PlaywrightWebApplicationFactor
         await page.WaitForSelectorAsync("text=申請表單");
 
         await page.GotoAsync($"{baseAddress}/ApprovalRequests/Create");
-        var title = $"E2E測試-{Guid.NewGuid():N}";
-        await page.FillAsync("input[name='Title']", title);
-        await page.FillAsync("textarea[name='Content']", "自動化測試內容");
+        var content = $"E2E測試內容-{Guid.NewGuid():N}";
+        // <select> 的 <option value="..."> 是 Html.GetEnumSelectList 用 enum
+        // 底層的整數值(例如 Sick = 2)產生的,不是畫面上看到的中文字或
+        // C# 裡的成員名稱,所以這裡要選 "2",不是 "Sick" 或「病假」。
+        await page.SelectOptionAsync("select[name='LeaveType']", "2");
+        await page.FillAsync("input[name='StartDate']", "2026-09-01");
+        await page.FillAsync("input[name='EndDate']", "2026-09-02");
+        await page.FillAsync("textarea[name='Content']", content);
         // 登入後每一頁的 topbar 都有一個「登出」按鈕,它也是 button[type='submit']
         // (在另一個 <form> 裡)。與其在每一頁自己的表單上手動加 id 才能跟登出按鈕
         // 分開,不如反過來:登出按鈕本身只有一個、在共用的 _Layout.cshtml 裡,只要
@@ -43,7 +48,7 @@ public class LeaveRequestE2ETests : IClassFixture<PlaywrightWebApplicationFactor
 
         await page.WaitForURLAsync($"{baseAddress}/ApprovalRequests");
         var pageContent = await page.ContentAsync();
-        Assert.Contains(title, pageContent);
+        Assert.Contains(content, pageContent);
     }
 
     [Fact]

@@ -1,25 +1,28 @@
 @model List<ApprovalRequest>
 
 @{
-    ViewData["Title"] = "我的簽核申請";
+    ViewData["Title"] = "我的請假單";
 }
 
-<h1>我的簽核申請</h1>
+<h1>我的請假單</h1>
 
-<a asp-action="Create" class="btn btn-primary mb-3">送出新申請</a>
+<a asp-action="Create" class="btn btn-primary mb-3">送出新請假單</a>
 
 @if (Model.Count == 0)
 {
-    <p>還沒有送出過任何申請。</p>
+    <p>還沒有送出過任何請假單。</p>
 }
 else
 {
     <table class="table table-bordered">
         <thead class="ew-table-header">
             <tr>
-                <th>標題</th>
+                <th>假別</th>
+                <th>起始日期</th>
+                <th>結束日期</th>
+                <th>說明</th>
                 <th>狀態</th>
-                <th>理由</th>
+                <th>駁回理由</th>
                 <th>送出時間</th>
             </tr>
         </thead>
@@ -29,7 +32,10 @@ else
             @foreach (var request in Model)
             {
                 <tr>
-                    <td>@request.Title</td>
+                    <td>@Html.DisplayFor(m => request.LeaveType)</td>
+                    <td>@request.StartDate</td>
+                    <td>@request.EndDate</td>
+                    <td>@request.Content</td>
                     <td>@request.Status</td>
                     <td>@request.RejectReason</td>
                     <td>@request.CreatedAt.ToLocalTime()</td>

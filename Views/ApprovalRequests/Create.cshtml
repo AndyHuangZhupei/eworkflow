@@ -1,19 +1,39 @@
 @model CreateApprovalRequestViewModel
 
 @{
-    ViewData["Title"] = "送出簽核申請";
+    ViewData["Title"] = "送出請假單";
 }
 
-<h1>送出簽核申請</h1>
+<h1>送出請假單</h1>
 
 <div class="col-md-6 offset-md-3">
     <form asp-action="Create" method="post">
         @Html.AntiForgeryToken()
 
+        @* Html.GetEnumSelectList<LeaveType>():跟 Laravel 手動組
+           ['Annual' => '特休', ...] 陣列再丟進 <select> 的效果一樣,
+           差別是這裡直接讀 LeaveType enum 上的 [Display(Name = "...")],
+           不用自己另外維護一份對照表。 *@
         <div class="mb-3">
-            <label asp-for="Title" class="form-label"></label>
-            <input asp-for="Title" class="form-control" />
-            <span asp-validation-for="Title" class="text-danger"></span>
+            <label asp-for="LeaveType" class="form-label"></label>
+            <select asp-for="LeaveType" class="form-select" asp-items="Html.GetEnumSelectList<LeaveType>()"></select>
+            <span asp-validation-for="LeaveType" class="text-danger"></span>
+        </div>
+
+        @* input type="date":瀏覽器內建的日期選擇器,不用另外裝 JS 套件。
+           asp-for 會自動把 name/id 設成 "StartDate",送出時的格式是
+           "yyyy-MM-dd",剛好對應到 C# 的 DateOnly。 *@
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="StartDate" class="form-label"></label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+                <span asp-validation-for="StartDate" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="EndDate" class="form-label"></label>
+                <input asp-for="EndDate" type="date" class="form-control" />
+                <span asp-validation-for="EndDate" class="text-danger"></span>
+            </div>
         </div>
 
         <div class="mb-3">
