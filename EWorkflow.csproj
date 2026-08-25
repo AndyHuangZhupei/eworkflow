@@ -14,4 +14,13 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.11" />
   </ItemGroup>
 
+  <!-- SDK 專案預設會把自己目錄底下所有的 .cs 檔都掃進來編譯(包含子目錄)。
+       Tests/ 是另一個獨立的專案(EWorkflow.Tests.csproj),放在這個專案的目錄
+       底下只是資料夾位置方便,不該被這個主專案自己也編譯一次——不排除的話,
+       Tests 專案用到的 Playwright/xUnit 型別在主專案裡找不到,會編譯失敗。 -->
+  <ItemGroup>
+    <Compile Remove="Tests/**/*.cs" />
+    <Content Remove="Tests/**/*" />
+  </ItemGroup>
+
 </Project>

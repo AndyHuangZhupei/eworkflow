@@ -87,6 +87,12 @@ For security-sensitive or otherwise risky features (auth, permissions,
 anything touching money/approval state), run `/code-review` before
 committing — a second, independent pass on top of the inline review.
 
+If the change touches Views, Controllers, routing, or the login/approval
+workflow, run `/e2e-test` first, before `/code-review`. It boots the real
+app and drives a real browser through it, which catches things a code-only
+review can't (a broken selector, a button wired to the wrong form, a
+redirect that goes nowhere).
+
 # Learning
 
 I am learning C# and JavaScript while building this system. Do not just give me code.

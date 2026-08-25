@@ -62,7 +62,11 @@
                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center ms-auto">
                     @Html.AntiForgeryToken()
                     <span class="text-muted me-2">@User.Identity?.Name</span>
-                    <button type="submit" class="btn btn-outline-secondary btn-sm">登出</button>
+                    <!-- id="logout-btn":每一頁都有這顆按鈕,而且每一頁自己表單的送出按鈕
+                         也是 button[type='submit']——只在這一顆共用的登出按鈕上打一次
+                         id,E2E 測試就能用「不是登出按鈕的 submit」選到自己要的按鈕,
+                         不用每新增一個表單頁面就手動加一次 id 才能跟登出按鈕分開。 -->
+                    <button type="submit" id="logout-btn" class="btn btn-outline-secondary btn-sm">登出</button>
                 </form>
             </div>
             <main role="main" class="ew-main">

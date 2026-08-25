@@ -1,0 +1,47 @@
+﻿<!-- Sdk="Microsoft.NET.Sdk"(不是主專案用的 "Microsoft.NET.Sdk.Web"):這個專案
+     本身不是一個網站,不需要自己啟動網頁伺服器、不需要 wwwroot 這些網站專用的東西,
+     它只是一堆會呼叫「真正那個網站」的測試程式碼,所以用比較陽春的一般 SDK 就好。 -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- IsPackable=false:每個 .csproj 預設都「可以」被打包成一個 NuGet 套件
+         分享給別人用,但測試專案永遠不該被打包出去給別人裝,這裡明確關掉。 -->
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- 這一整塊等同 composer.json 的 "require":宣告這個專案要用到哪些套件、
+       版本多少。dotnet new xunit 建專案時自動幫你加好的,不是我手動一個一個選的。 -->
+  <ItemGroup>
+    <!-- 提供 WebApplicationFactory<T>,讓測試可以把「真正的 EWorkflow 網站」整個啟動起來
+         (現在用 UseKestrel() 還會真的監聽一個 port),不是另外自己兜一個假的網站出來測。 -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.11" />
+    <!-- 讓 `dotnet test` 這個指令知道「這個專案裡有測試、要怎麼找、怎麼跑」的底層引擎,
+         xUnit/NUnit/MSTest 這些不同的測試框架都是接在這個引擎上面跑,對照 phpunit.phar 本身。 -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <!-- 真正負責開瀏覽器、點畫面、填表單的套件。 -->
+    <PackageReference Include="Microsoft.Playwright" Version="1.62.0" />
+    <!-- 測試框架本身:[Fact]、Assert.Equal(...) 這些都是它提供的,直接對照 PHPUnit。 -->
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <!-- 讓 IDE 和 `dotnet test` 真的「看得到」xUnit 寫的測試方法、能把它們列出來執行——
+         沒有這個轉接層,上面裝了 xunit 套件本身也不會被 dotnet test 找到。 -->
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <!-- 讓這個專案裡「每一個」.cs 檔案自動都有 using Xunit;,不用每個測試檔案自己重複寫一次。
+       是 C# 專案檔本身的功能(global using),不是額外裝的套件。 -->
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- 這行是整份檔案裡最關鍵的一行:讓這個測試專案「看得到」主專案 EWorkflow.csproj
+       裡的所有 class(Program、AppDbContext、SampleQcRequest...)。對照 composer.json
+       裡 require 一個本地路徑的套件,而不是去 Packagist 上抓——沒有這行,
+       WebApplicationFactory<Program> 這行程式碼根本編譯不過,因為找不到 Program 是什麼。 -->
+  <ItemGroup>
+    <ProjectReference Include="..\EWorkflow.csproj" />
+  </ItemGroup>
+
+</Project>
