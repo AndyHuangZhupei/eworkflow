@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -9,73 +9,92 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/EWorkflow.styles.css" asp-append-version="true" />
 </head>
+@{
+    // 用來判斷側邊欄哪個連結要標記成「目前在這頁」(active)。RouteData 是框架
+    // 根據目前這個請求打到哪個 controller/action 算出來的,View 裡本來就拿得到,
+    // 不用自己另外傳參數進來。
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+}
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+    @if (isLoggedIn)
+    {
+        @* 登入後才有側邊欄:登入頁本身還沒有東西好導覽,不需要整套外殼。 *@
+        <div class="ew-sidebar" id="ewSidebar">
+            <a class="ew-sidebar-brand" asp-area="" asp-controller="Home" asp-action="Index">EWorkflow</a>
+            <ul class="ew-sidebar-nav">
+                <li>
+                    <a class="nav-link @(currentController == "Home" && currentAction != "Privacy" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                </li>
+                <li>
+                    <a class="nav-link @(currentController == "ApplicationForms" ? "active" : "")" asp-area="" asp-controller="ApplicationForms" asp-action="Index">申請表單</a>
+                </li>
+                <li>
+                    <a class="nav-link @(currentController == "ApprovalRequests" && currentAction != "Pending" ? "active" : "")" asp-area="" asp-controller="ApprovalRequests" asp-action="Index">我的簽核申請</a>
+                </li>
+                <li>
+                    <a class="nav-link @(currentController == "SampleQcRequests" ? "active" : "")" asp-area="" asp-controller="SampleQcRequests" asp-action="Index">我的樣本QC單</a>
+                </li>
+                @* User.IsInRole(...):讀登入時存進 Cookie 的 Role claim 來判斷,
+                   跟 controller 上 [Authorize(Roles = "Approver")] 用的是同一份資料。 *@
+                @if (User.IsInRole("Approver"))
+                {
+                    <li>
+                        <a class="nav-link @(currentController == "ApprovalRequests" && currentAction == "Pending" ? "active" : "")" asp-area="" asp-controller="ApprovalRequests" asp-action="Pending">待審核清單</a>
+                    </li>
+                }
+                <li>
+                    <a class="nav-link @(currentController == "Home" && currentAction == "Privacy" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                </li>
+            </ul>
+        </div>
+
+        @* sidebar-backdrop:手機版側邊欄用滑出的方式蓋在內容上面時,點背景要能收合它,
+           這塊透明遮罩就是拿來接這個點擊事件用的,平常(桌面版/側邊欄收起來時)看不到它。 *@
+        <div class="ew-sidebar-backdrop" id="ewSidebarBackdrop"></div>
+
+        <div class="ew-content-wrapper">
+            <div class="ew-topbar">
+                <button type="button" class="ew-sidebar-toggle" id="ewSidebarToggle" aria-label="Toggle navigation">
+                    <span></span><span></span><span></span>
+                </button>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center ms-auto">
+                    @Html.AntiForgeryToken()
+                    <span class="text-muted me-2">@User.Identity?.Name</span>
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">登出</button>
+                </form>
+            </div>
+            <main role="main" class="ew-main">
+                @RenderBody()
+            </main>
+            <footer class="ew-footer text-muted">
+                &copy; 2026 - EWorkflow
+            </footer>
+        </div>
+    }
+    else
+    {
+        @* 還沒登入:只留最簡單的頂部列(品牌 + Home/Privacy/登入),沒有東西好導覽,
+           不需要整套側邊欄外殼。 *@
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">EWorkflow</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="ApplicationForms" asp-action="Index">申請表單</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="ApprovalRequests" asp-action="Index">我的簽核申請</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="SampleQcRequests" asp-action="Index">我的樣本QC單</a>
-                            </li>
-                        }
-                        @* User.IsInRole(...):讀登入時存進 Cookie 的 Role claim 來判斷,
-                           跟 controller 上 [Authorize(Roles = "Approver")] 用的是同一份資料。 *@
-                        @if (User.IsInRole("Approver"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="ApprovalRequests" asp-action="Pending">待審核清單</a>
-                            </li>
-                        }
-                    </ul>
-                    @* User.Identity?.IsAuthenticated:View 裡也拿得到跟 controller 一樣的
-                       User(ClaimsPrincipal),可以直接判斷目前有沒有登入。 *@
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center">
-                            @Html.AntiForgeryToken()
-                            <span class="text-dark me-2">@User.Identity.Name</span>
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">登出</button>
-                        </form>
-                    }
-                    else
-                    {
-                        <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">登入</a>
-                    }
+                <div class="d-flex">
+                    <a class="nav-link text-dark me-3" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                    <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">登入</a>
                 </div>
             </div>
         </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - EWorkflow - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <main role="main" class="ew-main mt-4">
+                @RenderBody()
+            </main>
         </div>
-    </footer>
+        <footer class="ew-footer text-muted text-center">
+            &copy; 2026 - EWorkflow
+        </footer>
+    }
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

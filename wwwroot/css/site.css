@@ -1,3 +1,227 @@
+/* TCMC 企業配色。Bootstrap 5.3 每個元件(像 .btn-primary)的顏色是編譯時就寫死的
+   16 進位色碼,不是每次都即時去讀 --bs-primary 這個變數,所以沒辦法只改一個地方
+   就全站套用,要針對「.btn-primary 背景」「連結顏色」這幾個實際會顯示品牌色的
+   地方各自覆蓋。CSS 變數(--tcmc-navy 這些)只是讓下面幾條規則裡重複用到的顏色
+   只需要在這裡改一次,不用每一條都改一次色碼。*/
+:root {
+  --tcmc-navy: #1b4b8c;
+  --tcmc-navy-dark: #123863;
+  --tcmc-blue: #4a90d2;
+  --ew-sidebar-width: 220px;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--tcmc-navy);
+  --bs-btn-border-color: var(--tcmc-navy);
+  --bs-btn-hover-bg: var(--tcmc-blue);
+  --bs-btn-hover-border-color: var(--tcmc-blue);
+  --bs-btn-active-bg: var(--tcmc-navy-dark);
+  --bs-btn-active-border-color: var(--tcmc-navy-dark);
+  --bs-btn-disabled-bg: var(--tcmc-navy);
+  --bs-btn-disabled-border-color: var(--tcmc-navy);
+}
+
+/* --bs-link-color-rgb 這個 Bootstrap 變數,一般連結(<a>)是每次即時去讀它算顏色,
+   跟上面 .btn-primary 那種編譯時寫死的狀況不同,所以這裡改一個地方就能讓
+   全站的連結都套用到新顏色。*/
+:root {
+  --bs-link-color-rgb: 74, 144, 210;
+  --bs-link-hover-color-rgb: 27, 75, 140;
+}
+
+body {
+  background-color: #eef2f8;
+}
+
+/* ===== 側邊欄(登入後才會出現,參考 Inspinia 的深色側邊欄導覽) ===== */
+
+.ew-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--ew-sidebar-width);
+  background-color: var(--tcmc-navy-dark);
+  overflow-y: auto;
+  z-index: 1030;
+  transition: transform 0.2s ease-in-out;
+}
+
+.ew-sidebar-brand {
+  display: block;
+  padding: 1.25rem 1.25rem 1rem;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ew-sidebar-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+}
+
+.ew-sidebar-nav .nav-link {
+  display: block;
+  padding: 0.65rem 1.25rem;
+  color: #b9c8de;
+  border-left: 3px solid transparent;
+}
+
+.ew-sidebar-nav .nav-link:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* 目前所在頁面的連結,用左邊那條藍色 border 標出來,不用另外加圖示也看得出「你在這」。 */
+.ew-sidebar-nav .nav-link.active {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-left-color: var(--tcmc-blue);
+  font-weight: 600;
+}
+
+/* 手機版收合用的漢堡按鈕,平常(桌面版)隱藏,靠下面 media query 在小螢幕才顯示。 */
+.ew-sidebar-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ew-sidebar-toggle span {
+  display: block;
+  height: 2px;
+  background-color: var(--tcmc-navy);
+}
+
+.ew-sidebar-backdrop {
+  display: none;
+}
+
+/* ===== 右邊內容區 ===== */
+
+.ew-content-wrapper {
+  margin-left: var(--ew-sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ew-topbar {
+  background-color: #fff;
+  border-bottom: 1px solid #dde3ec;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.ew-main {
+  flex: 1;
+  margin: 1.5rem;
+  background-color: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 12px rgba(27, 75, 140, 0.1);
+  overflow: hidden;
+}
+
+/* main 裡面第一個 h1 當成 ibox 的標題列(參考 Inspinia 的 ibox-title):
+   淺底色 + 底線,跟下面內容分開,比整頁一片空白的標題有層次感。因為 .ew-main
+   本身沒有 padding(內容區塊自己控制),這裡直接用 padding 撐出標題列的高度,
+   下面的內容(page-body)另外再自己加 padding。 */
+.ew-main > h1:first-child {
+  background-color: #f8f9fc;
+  border-bottom: 1px solid #e3e8ef;
+  border-top: 3px solid var(--tcmc-blue);
+  color: var(--tcmc-navy);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+  padding: 1rem 1.5rem;
+}
+
+/* h1 以外的內容(表單、表格、按鈕...)都塞進這層,統一給左右上下留白,
+   不用每一頁的 view 都自己重複寫 padding。
+   包一層 :where(...):CSS 選擇器的「優先權(specificity)」平常是看選擇器裡
+   有幾個 class、id、元素名稱算出來的,":where()" 裡面不管寫什麼,整條規則的
+   優先權永遠算 0——這樣像 Bootstrap 的 ".offset-md-3"(用來把表單置中)這種
+   單一 class 的規則,才能贏過這裡、蓋掉這裡的 margin,不然表單會因為這條
+   規則的優先權比較高,置中失效變成貼左對齊。*/
+:where(.ew-main > :not(h1:first-child)) {
+  margin-left: 1.5rem;
+  margin-right: 1.5rem;
+}
+
+:where(.ew-main > :last-child) {
+  margin-bottom: 1.5rem;
+}
+
+.ew-main > h1:first-child + * {
+  margin-top: 1.5rem;
+}
+
+.ew-footer {
+  padding: 1rem 1.5rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 767.98px) {
+  .ew-sidebar {
+    transform: translateX(-100%);
+  }
+
+  body.sidebar-open .ew-sidebar {
+    transform: translateX(0);
+  }
+
+  body.sidebar-open .ew-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    z-index: 1020;
+  }
+
+  .ew-content-wrapper {
+    margin-left: 0;
+  }
+
+  .ew-sidebar-toggle {
+    display: flex;
+  }
+}
+
+/* 表格表頭用品牌深藍色,比預設的淺灰色更有辨識度。故意不直接改 Bootstrap
+   內建的 ".table-light"(它的名字就是「淺色」,如果拿它去放深色背景,
+   以後如果從 Bootstrap 文件複製別的表格範例來用,會因為誤用這個 class
+   名字卻拿到跟預期不符的深色而搞混),所以另外取一個專用的名字。*/
+.ew-table-header {
+  --bs-table-bg: var(--tcmc-navy);
+  --bs-table-color: #fff;
+  --bs-table-border-color: var(--tcmc-navy-dark);
+}
+
+.card {
+  transition: box-shadow 0.15s ease-in-out;
+}
+
+.card:hover {
+  box-shadow: 0 0.5rem 1rem rgba(27, 75, 140, 0.15);
+}
+
+/* 合格/不合格那種用 btn-check + label 做出來的「按鈕型」選項,圓角加大一點
+   看起來比較像現代的 toggle,不會跟一般表單按鈕(送出、填寫)長得一模一樣。*/
+.btn-check + label.btn {
+  border-radius: 999px;
+  min-width: 4.5rem;
+}
+
 html {
   font-size: 14px;
 }
@@ -15,10 +239,6 @@ html {
 html {
   position: relative;
   min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {

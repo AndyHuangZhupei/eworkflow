@@ -4,9 +4,9 @@
     ViewData["Title"] = "送出樣本QC單";
 }
 
-<div class="col-md-8 offset-md-2">
-    <h1>送出樣本QC單</h1>
+<h1>送出樣本QC單</h1>
 
+<div class="col-md-8 offset-md-2">
     <form asp-action="Create" method="post">
         @Html.AntiForgeryToken()
 
@@ -17,7 +17,7 @@
         </div>
 
         <table class="table table-bordered align-middle">
-            <thead class="table-light">
+            <thead class="ew-table-header">
                 <tr>
                     <th style="width: 20%">檢測項目</th>
                     <th>檢測數值</th>
