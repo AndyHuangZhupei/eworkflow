@@ -1,0 +1,55 @@
+@model List<SampleQcRequest>
+
+@{
+    ViewData["Title"] = "我的樣本QC單";
+}
+
+<h1>我的樣本QC單</h1>
+
+<a asp-action="Create" class="btn btn-primary mb-3">送出新QC單</a>
+
+@if (Model.Count == 0)
+{
+    <p>還沒有送出過任何QC單。</p>
+}
+else
+{
+    @foreach (var request in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">@request.Title</h5>
+                <h6 class="card-subtitle mb-2 text-muted">
+                    狀態:@request.Status・送出時間:@request.CreatedAt.ToLocalTime()
+                </h6>
+
+                <table class="table table-sm table-bordered text-center mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>檢測項目</th>
+                            <th>檢測數值</th>
+                            <th>是否合格</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>檢測項目1</td>
+                            <td>@request.Item1Value</td>
+                            <td>@(request.Item1Passed ? "合格" : "不合格")</td>
+                        </tr>
+                        <tr>
+                            <td>檢測項目2</td>
+                            <td>@request.Item2Value</td>
+                            <td>@(request.Item2Passed ? "合格" : "不合格")</td>
+                        </tr>
+                        <tr>
+                            <td>檢測項目3</td>
+                            <td>@request.Item3Value</td>
+                            <td>@(request.Item3Passed ? "合格" : "不合格")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

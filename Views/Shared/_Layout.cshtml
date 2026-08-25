@@ -29,7 +29,13 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="ApplicationForms" asp-action="Index">申請表單</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="ApprovalRequests" asp-action="Index">我的簽核申請</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="SampleQcRequests" asp-action="Index">我的樣本QC單</a>
                             </li>
                         }
                         @* User.IsInRole(...):讀登入時存進 Cookie 的 Role claim 來判斷,

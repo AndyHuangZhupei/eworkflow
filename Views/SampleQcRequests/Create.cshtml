@@ -1,0 +1,89 @@
+@model CreateSampleQcRequestViewModel
+
+@{
+    ViewData["Title"] = "送出樣本QC單";
+}
+
+<div class="col-md-8 offset-md-2">
+    <h1>送出樣本QC單</h1>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 20%">檢測項目</th>
+                    <th>檢測數值</th>
+                    <th style="width: 20%">是否合格</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>檢測項目1</td>
+                    <td>
+                        <input asp-for="Item1Value" class="form-control" />
+                        <span asp-validation-for="Item1Value" class="text-danger"></span>
+                    </td>
+                    <td class="text-center">
+                        @* asp-for="Item1Passed" 出現兩次(合格/不合格各一個 radio),兩個的
+                           name 都會被產生成同一個"Item1Passed",瀏覽器才知道這兩顆是同一組、
+                           選了一個會自動取消另一個。id 要自己指定,不然兩個 radio 的 id
+                           會一樣(重複的 id 是不合法的 HTML)。一開始(Model.Item1Passed
+                           是 null)兩顆都不會被選取,逼使用者一定要自己點一個。 *@
+                        <input type="radio" class="btn-check" asp-for="Item1Passed" id="Item1Passed_pass" value="true" autocomplete="off" />
+                        <label class="btn btn-outline-success btn-sm" for="Item1Passed_pass">合格</label>
+                        <input type="radio" class="btn-check" asp-for="Item1Passed" id="Item1Passed_fail" value="false" autocomplete="off" />
+                        <label class="btn btn-outline-danger btn-sm" for="Item1Passed_fail">不合格</label>
+                        <div><span asp-validation-for="Item1Passed" class="text-danger"></span></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>檢測項目2</td>
+                    <td>
+                        <input asp-for="Item2Value" class="form-control" />
+                        <span asp-validation-for="Item2Value" class="text-danger"></span>
+                    </td>
+                    <td class="text-center">
+                        <input type="radio" class="btn-check" asp-for="Item2Passed" id="Item2Passed_pass" value="true" autocomplete="off" />
+                        <label class="btn btn-outline-success btn-sm" for="Item2Passed_pass">合格</label>
+                        <input type="radio" class="btn-check" asp-for="Item2Passed" id="Item2Passed_fail" value="false" autocomplete="off" />
+                        <label class="btn btn-outline-danger btn-sm" for="Item2Passed_fail">不合格</label>
+                        <div><span asp-validation-for="Item2Passed" class="text-danger"></span></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>檢測項目3</td>
+                    <td>
+                        <input asp-for="Item3Value" class="form-control" />
+                        <span asp-validation-for="Item3Value" class="text-danger"></span>
+                    </td>
+                    <td class="text-center">
+                        <input type="radio" class="btn-check" asp-for="Item3Passed" id="Item3Passed_pass" value="true" autocomplete="off" />
+                        <label class="btn btn-outline-success btn-sm" for="Item3Passed_pass">合格</label>
+                        <input type="radio" class="btn-check" asp-for="Item3Passed" id="Item3Passed_fail" value="false" autocomplete="off" />
+                        <label class="btn btn-outline-danger btn-sm" for="Item3Passed_fail">不合格</label>
+                        <div><span asp-validation-for="Item3Passed" class="text-danger"></span></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="mb-4 p-3 border rounded d-flex align-items-center gap-3">
+            <strong class="me-2">最終判定</strong>
+            <input type="radio" class="btn-check" asp-for="FinalPassed" id="FinalPassed_pass" value="true" autocomplete="off" />
+            <label class="btn btn-outline-success" for="FinalPassed_pass">合格</label>
+            <input type="radio" class="btn-check" asp-for="FinalPassed" id="FinalPassed_fail" value="false" autocomplete="off" />
+            <label class="btn btn-outline-danger" for="FinalPassed_fail">不合格</label>
+            <span asp-validation-for="FinalPassed" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">送出</button>
+    </form>
+</div>

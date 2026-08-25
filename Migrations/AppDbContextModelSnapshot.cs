@@ -67,6 +67,59 @@ namespace EWorkflow.Migrations
                     b.ToTable("ApprovalRequests");
                 });
 
+            modelBuilder.Entity("EWorkflow.Models.SampleQcRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Item1Passed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Item1Value")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("Item2Passed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Item2Value")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("Item3Passed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Item3Value")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("RequesterId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequesterId");
+
+                    b.ToTable("SampleQcRequests");
+                });
+
             modelBuilder.Entity("EWorkflow.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -113,6 +166,17 @@ namespace EWorkflow.Migrations
                     b.Navigation("Requester");
 
                     b.Navigation("Reviewer");
+                });
+
+            modelBuilder.Entity("EWorkflow.Models.SampleQcRequest", b =>
+                {
+                    b.HasOne("EWorkflow.Models.User", "Requester")
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Requester");
                 });
 #pragma warning restore 612, 618
         }

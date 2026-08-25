@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     // 跟寫 "public DbSet<User> Users { get { return Set<User>(); } }" 是同一件事,只是簡寫。
     public DbSet<User> Users => Set<User>();
     public DbSet<ApprovalRequest> ApprovalRequests => Set<ApprovalRequest>();
+    public DbSet<SampleQcRequest> SampleQcRequests => Set<SampleQcRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -35,5 +36,11 @@ public class AppDbContext : DbContext
             .HasOne(r => r.Reviewer)
             .WithMany()
             .HasForeignKey(r => r.ReviewerId);
+
+        modelBuilder.Entity<SampleQcRequest>()
+            .HasOne(r => r.Requester)
+            .WithMany()
+            .HasForeignKey(r => r.RequesterId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

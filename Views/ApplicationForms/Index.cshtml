@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "申請表單";
+}
+
+<h1>申請表單</h1>
+<p>選擇要填寫的表單類型。</p>
+
+@* Bootstrap 的 "row" + "col-*" 是格線系統(grid system):"row" 裡面放幾個 "col",
+   Bootstrap 會自動幫這幾個 col 平分寬度、換行,不用自己算版面。 *@
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">請假單</h5>
+                <p class="card-text">請假、出差等一般簽核申請。</p>
+                <a asp-controller="ApprovalRequests" asp-action="Create" class="btn btn-primary">填寫</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">樣本QC單</h5>
+                <p class="card-text">樣本品管檢測,填入 3 項檢測數值與最終判定。</p>
+                <a asp-controller="SampleQcRequests" asp-action="Create" class="btn btn-primary">填寫</a>
+            </div>
+        </div>
+    </div>
+</div>
