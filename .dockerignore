@@ -1,0 +1,11 @@
+bin/
+obj/
+.git/
+.gitignore
+.env
+.env.example
+# 裡面有明文的開發用資料庫密碼,絕對不能被 COPY 進 image
+appsettings.Development.json
+*.md
+.vs/
+.vscode/

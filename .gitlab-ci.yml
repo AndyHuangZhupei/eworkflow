@@ -1,0 +1,63 @@
+stages:
+  - build
+  - deploy
+
+build-job:
+  stage: build
+  image: docker:24.0
+  services:
+    - name: docker:24.0-dind
+      command: ["--insecure-registry=gitlab.local:5050"]
+      # 我們的 GitLab Registry 是 http(沒有 TLS),docker daemon 預設只信任 https 的 registry,
+      # 所以要明確告訴 dind「這個位址是安全的,可以用 http 連線」,不然 push 時會噴 TLS 相關錯誤
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  script:
+    - docker build --provenance=false --sbom=false -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
+      # --provenance=false --sbom=false:關掉 buildx 預設會加的溯源/SBOM attestation,
+      # 因為 GitLab 自架 Registry 對這種額外的 manifest 支援不完整,push 時會出現 "blob unknown" 錯誤
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+      # CI_REGISTRY_USER / CI_REGISTRY_PASSWORD / CI_REGISTRY 是 GitLab 自動注入的,不用自己設
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:latest
+        docker push $CI_REGISTRY_IMAGE:latest
+      fi
+      # 只有 main 分支才多打一個 latest 標籤,其他分支/MR 不會覆蓋它
+
+deploy-job:
+  stage: deploy
+  image: docker:24.0
+  environment: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      # 只有 main 分支的 pipeline 才會跑這個 job
+  variables:
+    CONTAINER_NAME: eworkflow-app
+    HOST_PORT: "8080"
+    NETWORK_NAME: eworkflow-net
+      # 要跟 docker-compose.yml 裡 networks.default.name 一樣,這樣這個
+      # container 才能用 "mssql" 這個名字連到 docker-compose 啟動的資料庫
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+      # 這個 job 是獨立的 container,跟 build-job 不共用登入狀態,要重新登入一次
+    - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker rm -f $CONTAINER_NAME || true
+      # 先移除同名的舊 container(第一次跑因為不存在會出錯,用 || true 忽略)
+    - docker network create $NETWORK_NAME || true
+      # 正常情況下這個 network 已經被 docker-compose up 建立過,這裡只是防呆:
+      # 換一台全新機器、還沒手動跑過 docker compose up 時,deploy 也不會直接失敗
+    - |
+      docker run -d \
+        --name $CONTAINER_NAME \
+        --network $NETWORK_NAME \
+        --restart unless-stopped \
+        -p $HOST_PORT:8080 \
+        -e ASPNETCORE_ENVIRONMENT=Production \
+        -e ConnectionStrings__Default="Server=mssql,1433;Database=EWorkflow;User Id=sa;Password=$MSSQL_SA_PASSWORD;TrustServerCertificate=True;" \
+        $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+      # 因為 gitlab-runner 的 docker executor 有把 host 的 docker.sock 掛進 job container,
+      # 這裡的 docker run 是直接操作本機真正的 Docker daemon,container 會留在本機持續運行。
+      # MSSQL_SA_PASSWORD 要在 GitLab 專案 Settings > CI/CD > Variables 設成 masked variable,
+      # 不能寫死在這個檔案裡(這個檔案會進 git history)。

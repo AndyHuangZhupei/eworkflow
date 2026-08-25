@@ -1,7 +1,23 @@
 services:
+  app:
+    build: .
+    container_name: eworkflow-app
+    restart: unless-stopped
+    depends_on:
+      mssql:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # 容器對容器要用 service name(mssql)連線,不是 localhost - 同一個 docker network
+      # 裡面,docker 會自動幫每個 service 做 DNS 解析,名字對得起來就找得到對方。
+      ConnectionStrings__Default: "Server=mssql,1433;Database=EWorkflow;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+    ports:
+      - "8080:8080"
+
   mssql:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: eworkflow-mssql
+    restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
@@ -27,3 +43,10 @@ services:
 volumes:
   mssql-data:
   cloudbeaver-data:
+
+networks:
+  default:
+    # 固定網路名稱,不要讓它跟著資料夾名稱變動。CI 的 deploy job 是用
+    # `docker run --network eworkflow-net` 部署(不是 docker compose up),
+    # 名字要跟這裡一致,app container 才連得到這裡的 mssql。
+    name: eworkflow-net
